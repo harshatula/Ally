@@ -1,0 +1,73 @@
+{
+  "name": "Ally - Call Events & Escalation Router",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ally-events",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "node-webhook-in",
+      "name": "Ally Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": false },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "alert_created",
+              "operator": { "type": "string", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "node-if-alert",
+      "name": "Is Safety Alert?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || $input.first().json;\nreturn [{ json: { title: 'URGENT ALLY ESCALATION', caller: b.caller?.name || b.alert?.caller_phone, phone: b.alert?.caller_phone, role: b.alert?.target_role, severity: b.alert?.severity, reason: b.alert?.reason } }];"
+      },
+      "id": "node-format-alert",
+      "name": "Format Alert Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || $input.first().json;\nreturn [{ json: { event: b.event, phone: b.caller?.phone || b.call?.caller_phone, name: b.caller?.name || 'Unknown', mode: b.caller?.mode || 'daily', summary: b.summary || b.reminder?.message || '', logged_at: new Date().toISOString() } }];"
+      },
+      "id": "node-format-log",
+      "name": "Format Call / Task Log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 420]
+    }
+  ],
+  "connections": {
+    "Ally Webhook": {
+      "main": [[{ "node": "Is Safety Alert?", "type": "main", "index": 0 }]]
+    },
+    "Is Safety Alert?": {
+      "main": [
+        [{ "node": "Format Alert Message", "type": "main", "index": 0 }],
+        [{ "node": "Format Call / Task Log", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "note": "Connect Format Alert Message to Telegram/Gmail/Slack, and Format Call / Task Log to Google Sheets/Notion."
+  }
+}

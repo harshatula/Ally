@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Ally — Phone Call</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --border: rgba(148, 163, 184, 0.18);
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #14b8a6;
+        --green: #10b981;
+        --red: #ef4444;
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body {
+        margin: 0; padding: 0; height: 100%;
+        background: var(--bg); color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      .app {
+        max-width: 440px; margin: 0 auto; min-height: 100%;
+        display: flex; flex-direction: column; padding: 20px 18px 28px;
+      }
+      .top {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; }
+      .logo {
+        width: 34px; height: 34px; border-radius: 10px;
+        background: var(--accent); color: #042f2e; font-weight: 800;
+        display: flex; align-items: center; justify-content: center; font-size: 13px;
+      }
+      .brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
+      .brand p { margin: 0; font-size: 11px; color: var(--muted); }
+      .lang-toggle {
+        display: flex; background: var(--surface); border: 1px solid var(--border);
+        border-radius: 999px; padding: 3px;
+      }
+      .lang-btn {
+        border: 0; background: transparent; color: var(--muted);
+        padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+      }
+      .lang-btn.active { background: var(--accent); color: #042f2e; }
+
+      .setup {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 18px; padding: 16px; margin-bottom: 16px;
+      }
+      .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; display: block; }
+      select, input[type="text"] {
+        width: 100%; padding: 12px 13px; border-radius: 12px;
+        border: 1px solid var(--border); background: #0b1220; color: var(--text);
+        font-size: 15px; outline: none;
+      }
+      select:focus, input[type="text"]:focus { border-color: var(--accent); }
+
+      .stage {
+        flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        text-align: center; padding: 12px 0;
+      }
+      .avatar {
+        width: 108px; height: 108px; border-radius: 999px;
+        background: radial-gradient(circle at 35% 30%, #2dd4bf, #0f766e);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 38px; font-weight: 800; color: #042f2e;
+        box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.45);
+        margin-bottom: 16px; transition: transform 0.2s ease;
+      }
+      .avatar.pulse { animation: pulse 1.6s infinite; }
+      @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.45); }
+        70% { box-shadow: 0 0 0 24px rgba(20, 184, 166, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0); }
+      }
+      .status { font-size: 14px; color: var(--muted); margin: 0 0 6px; }
+      .status.live { color: #34d399; font-weight: 600; }
+      .timer { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 18px; }
+
+      .captions {
+        width: 100%; max-height: 195px; overflow-y: auto;
+        margin: 16px 0; padding: 10px 12px; border-radius: 14px;
+        background: rgba(30, 41, 59, 0.65); border: 1px solid var(--border);
+        text-align: left; display: none;
+      }
+      .captions.show { display: block; }
+      .msg { font-size: 14px; line-height: 1.4; margin: 6px 0; padding: 8px 11px; border-radius: 12px; }
+      .msg.ai { background: #0b1220; color: #e2e8f0; border: 1px solid var(--border); }
+      .msg.user { background: rgba(20, 184, 166, 0.2); color: #ccfbf1; text-align: right; }
+      .msg .tag { display: block; font-size: 10px; opacity: 0.7; margin-bottom: 2px; }
+
+      .quick-row {
+        display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 12px;
+      }
+      .chip {
+        border: 1px solid var(--border); background: var(--surface); color: #cbd5e1;
+        border-radius: 999px; padding: 6px 11px; font-size: 12px; cursor: pointer;
+      }
+      .chip:active { background: #334155; }
+
+      .type-bar { display: none; gap: 8px; width: 100%; margin-bottom: 12px; }
+      .type-bar.show { display: flex; }
+      .send-btn {
+        border: 0; border-radius: 12px; background: var(--accent); color: #042f2e;
+        padding: 0 16px; font-weight: 700; font-size: 14px; cursor: pointer;
+      }
+
+      .controls {
+        display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 8px;
+      }
+      .call-btn {
+        height: 68px; min-width: 170px; border: 0; border-radius: 999px;
+        font-size: 16px; font-weight: 700; color: white; cursor: pointer;
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+      .call-btn.start { background: var(--green); }
+      .call-btn.end { background: var(--red); min-width: 120px; }
+      .mic-btn {
+        width: 72px; height: 72px; border: 0; border-radius: 999px;
+        background: var(--accent); color: #042f2e; font-size: 13px; font-weight: 800;
+        cursor: pointer; display: none; align-items: center; justify-content: center;
+        box-shadow: 0 8px 24px rgba(20, 184, 166, 0.3);
+      }
+      .mic-btn.show { display: flex; }
+      .mic-btn.listening { background: #f59e0b; color: #1c1917; animation: pulse 1.2s infinite; }
+      .hint { font-size: 11px; color: var(--muted); text-align: center; margin-top: 10px; min-height: 16px; }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="top">
+        <div class="brand">
+          <div class="logo">AL</div>
+          <div>
+            <h1>Ally</h1>
+            <p>Team TechForage</p>
+          </div>
+        </div>
+        <div class="lang-toggle">
+          <button type="button" class="lang-btn active" id="langEn">EN</button>
+          <button type="button" class="lang-btn" id="langTe">తెలుగు</button>
+        </div>
+      </div>
+
+      <div class="setup" id="setupBox">
+        <label class="label" for="callerSelect">Caller profile</label>
+        <select id="callerSelect">
+          <option value="+919000000001">Demo Caller A · +919000000001</option>
+          <option value="+919000000002">Demo Caller B · +919000000002</option>
+          <option value="custom">New caller (voice onboarding)</option>
+        </select>
+        <input type="text" id="customPhone" placeholder="+919876543210" style="display:none; margin-top:8px;" />
+      </div>
+
+      <div class="stage">
+        <div class="avatar" id="avatar">AL</div>
+        <p class="status" id="statusText">Ready to call Ally</p>
+        <div class="timer" id="timer"></div>
+
+        <div class="captions" id="captions"></div>
+
+        <div class="quick-row" id="quickRow" style="display:none;">
+          <button type="button" class="chip" data-q="What is the current time?">Time?</button>
+          <button type="button" class="chip" data-q="What is my name?">My name?</button>
+          <button type="button" class="chip" data-q="Will it rain in Hyderabad today?">Weather?</button>
+          <button type="button" class="chip" data-q="Remind me in 1 minute to drink water">Reminder</button>
+        </div>
+
+        <div class="type-bar" id="typeBar">
+          <input type="text" id="textInput" placeholder="Or type message..." />
+          <button type="button" class="send-btn" id="sendBtn">Send</button>
+        </div>
+
+        <div class="controls">
+          <button type="button" class="call-btn start" id="startBtn">Call Ally</button>
+          <button type="button" class="mic-btn" id="micBtn">TAP<br />SPEAK</button>
+          <button type="button" class="call-btn end" id="endBtn" style="display:none;">End</button>
+        </div>
+        <p class="hint" id="hint">Audio plays directly on this phone. Laptop stays silent.</p>
+      </div>
+    </div>
+
+    <audio id="player" playsinline preload="auto"></audio>
+
+    <script>
+      const state = {
+        callId: null,
+        lang: "en-IN",
+        busy: false,
+        listening: false,
+        timerInt: null,
+        startedAt: 0,
+        rec: null,
+      };
+
+      const el = (id) => document.getElementById(id);
+      const player = el("player");
+
+      function fmtTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        return `${m}:${s}`;
+      }
+
+      function addCaption(role, text) {
+        const box = el("captions");
+        box.classList.add("show");
+        const div = document.createElement("div");
+        div.className = `msg ${role === "user" ? "user" : "ai"}`;
+        div.innerHTML = `<span class="tag">${role === "user" ? "You" : "Ally"}</span>`;
+        const span = document.createElement("span");
+        span.textContent = text;
+        div.appendChild(span);
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function playAudioPayload(tts, fallbackText) {
+        return new Promise((resolve) => {
+          if (tts && tts.audio_base64) {
+            player.src = `data:${tts.mime_type || "audio/mpeg"};base64,${tts.audio_base64}`;
+            player.onended = () => { el("avatar").classList.remove("pulse"); resolve(); };
+            player.onerror = () => { el("avatar").classList.remove("pulse"); resolve(); };
+            el("avatar").classList.add("pulse");
+            player.play().catch(() => {
+              el("hint").textContent = "Tap anywhere if your phone muted audio.";
+              el("avatar").classList.remove("pulse");
+              resolve();
+            });
+            return;
+          }
+          if ("speechSynthesis" in window && fallbackText) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(fallbackText);
+            u.lang = state.lang;
+            u.onend = () => { el("avatar").classList.remove("pulse"); resolve(); };
+            el("avatar").classList.add("pulse");
+            window.speechSynthesis.speak(u);
+            return;
+          }
+          resolve();
+        });
+      }
+
+      async function loadCallers() {
+        try {
+          const r = await fetch("/api/callers");
+          const list = await r.json();
+          const sel = el("callerSelect");
+          sel.innerHTML = "";
+          list.forEach((c) => {
+            const opt = document.createElement("option");
+            opt.value = c.phone;
+            opt.textContent = `${c.name || "Unknown"} · ${c.phone.replace("+91", "")}`;
+            sel.appendChild(opt);
+          });
+          const cust = document.createElement("option");
+          cust.value = "custom";
+          cust.textContent = "New caller (voice onboarding)";
+          sel.appendChild(cust);
+        } catch {}
+      }
+
+      el("callerSelect").onchange = (e) => {
+        el("customPhone").style.display = e.target.value === "custom" ? "block" : "none";
+      };
+
+      el("langEn").onclick = () => {
+        state.lang = "en-IN";
+        el("langEn").classList.add("active");
+        el("langTe").classList.remove("active");
+      };
+      el("langTe").onclick = () => {
+        state.lang = "te-IN";
+        el("langTe").classList.add("active");
+        el("langEn").classList.remove("active");
+      };
+
+      el("startBtn").onclick = async () => {
+        // Unlock mobile audio inside user gesture
+        try { player.play().catch(() => {}); } catch {}
+        const selVal = el("callerSelect").value;
+        const phone = selVal === "custom" ? (el("customPhone").value.trim() || "+919800000000") : selVal;
+
+        el("startBtn").disabled = true;
+        el("statusText").textContent = "Connecting call...";
+        try {
+          // Sync chosen language before greeting
+          await fetch("/api/callers", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ phone, language: state.lang, onboarded: selVal === "custom" ? 0 : 1 }),
+          }).catch(() => {});
+
+          const r = await fetch("/api/calls/start", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ phone, direction: "inbound", transport: "mobile_web" }),
+          });
+          const data = await r.json();
+          state.callId = data.call.id;
+          state.startedAt = Date.now();
+          el("captions").innerHTML = "";
+          el("setupBox").style.display = "none";
+          el("startBtn").style.display = "none";
+          el("micBtn").classList.add("show");
+          el("endBtn").style.display = "flex";
+          el("quickRow").style.display = "flex";
+          el("typeBar").classList.add("show");
+          el("statusText").textContent = `Connected · ${data.caller.name || phone}`;
+          el("statusText").classList.add("live");
+          el("hint").textContent = "Tap SPEAK, ask your question, wait for Ally to answer on this phone.";
+
+          state.timerInt = setInterval(() => {
+            el("timer").textContent = fmtTime(Math.floor((Date.now() - state.startedAt) / 1000));
+          }, 1000);
+
+          addCaption("ai", data.message.text);
+          await playAudioPayload(data.tts, data.message.text);
+        } catch (err) {
+          el("statusText").textContent = "Connection error — retry";
+          el("hint").textContent = String(err.message || err);
+        } finally {
+          el("startBtn").disabled = false;
+        }
+      };
+
+      async function sendTurn(text) {
+        const clean = (text || "").trim();
+        if (!clean || !state.callId || state.busy) return;
+        state.busy = true;
+        el("hint").textContent = "Ally is thinking...";
+        addCaption("user", clean);
+        try {
+          const r = await fetch("/api/calls/turn", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ call_id: state.callId, text: clean, with_tts: true }),
+          });
+          const data = await r.json();
+          addCaption("ai", data.assistant_message.text);
+          el("hint").textContent = `Replied in ${data.latency_ms}ms · Tap SPEAK for next turn`;
+          await playAudioPayload(data.tts, data.assistant_message.text);
+        } catch (err) {
+          el("hint").textContent = "Turn failed: " + String(err.message || err);
+        } finally {
+          state.busy = false;
+        }
+      }
+
+      el("micBtn").onclick = () => {
+        if (state.listening && state.rec) {
+          state.rec.stop();
+          return;
+        }
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          el("hint").textContent = "Voice mic not supported in this browser — use Chrome or type below.";
+          return;
+        }
+        const rec = new SR();
+        rec.lang = state.lang;
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        state.rec = rec;
+        state.listening = true;
+        el("micBtn").classList.add("listening");
+        el("micBtn").innerHTML = "LISTENING";
+        el("hint").textContent = "Speak into your phone now...";
+
+        rec.onresult = (ev) => {
+          const t = ev.results?.[0]?.[0]?.transcript || "";
+          if (t.trim()) sendTurn(t.trim());
+        };
+        rec.onerror = (ev) => {
+          el("hint").textContent = "Mic issue (" + (ev.error || "blocked") + ") — allow microphone or type below.";
+        };
+        rec.onend = () => {
+          state.listening = false;
+          el("micBtn").classList.remove("listening");
+          el("micBtn").innerHTML = "TAP<br />SPEAK";
+        };
+        try { rec.start(); } catch {}
+      };
+
+      el("sendBtn").onclick = () => {
+        const v = el("textInput").value;
+        el("textInput").value = "";
+        sendTurn(v);
+      };
+      el("textInput").onkeydown = (e) => {
+        if (e.key === "Enter") {
+          const v = el("textInput").value;
+          el("textInput").value = "";
+          sendTurn(v);
+        }
+      };
+
+      document.querySelectorAll(".chip").forEach((b) => {
+        b.onclick = () => sendTurn(b.dataset.q);
+      });
+
+      el("endBtn").onclick = async () => {
+        if (state.timerInt) clearInterval(state.timerInt);
+        if (state.rec) { try { state.rec.stop(); } catch {} }
+        player.pause();
+        if (state.callId) {
+          await fetch("/api/calls/end", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ call_id: state.callId }),
+          }).catch(() => {});
+        }
+        state.callId = null;
+        el("setupBox").style.display = "block";
+        el("startBtn").style.display = "flex";
+        el("micBtn").classList.remove("show");
+        el("endBtn").style.display = "none";
+        el("quickRow").style.display = "none";
+        el("typeBar").classList.remove("show");
+        el("statusText").textContent = "Call ended — memory saved";
+        el("statusText").classList.remove("live");
+        el("timer").textContent = "";
+        el("avatar").classList.remove("pulse");
+      };
+
+      loadCallers();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.db
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Node / Vite
+node_modules/
+frontend/dist/
+
+# Secrets, binaries & local audio
+.env
+*.wav
+*.mp3
+*.log
+*.tsbuildinfo
+diag_audio/
+scripts/cloudflared.exe
+# Local-only backups, drafts & experimental scratch copies
+backups/
+secrets/
+google_sheets_key.json
+*service-account*.json
+*service_account*.json
+*credentials*.json
+*gspread*.json
+/TechForage_48_Presentation.pptx
+/TechForage_Ally_Presentation.pptx
+/TechForage_Ally_Clean.pptx
+backend/adb_auto_call_v15_working_backup.py
+backend/adb_auto_call_v17_style.py
+backend/auto_answer.ps1
+.DS_Store
