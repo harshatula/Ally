@@ -1,21 +1,33 @@
 @echo off
 title Ally Launcher - Team TechForage
-cd /d d:\48
+set "ROOT=%~dp0"
+cd /d "%ROOT%"
 
-echo Starting Ally Backend (port 8000)...
-start "Ally Backend" cmd /k "python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000"
+echo ============================================================
+echo   Ally - Team TechForage (Aavishkaar 48-Hour Hackathon)
+echo ============================================================
+echo.
 
-echo Starting Ally Dashboard (port 5173)...
-start "Ally Dashboard" cmd /k "cd /d d:\48\frontend && npm run dev -- --host 127.0.0.1 --port 5173"
-
-echo Starting Ally Auto-Answer GSM Bridge...
-start "Ally Auto-Answer" cmd /k "python -u d:\48\backend\adb_auto_call.py --owner ""Harsha Pranay"" --lang en-IN"
-
-if exist d:\48\scripts\cloudflared.exe (
-    echo Starting Cloudflare HTTPS Tunnel for /phone fallback...
-    start "Ally HTTPS Tunnel" cmd /k "d:\48\scripts\cloudflared.exe tunnel --url http://127.0.0.1:8000 --no-autoupdate"
+if not exist "%ROOT%.env" (
+    echo [NOTE] No .env file found. Copying .env.example to .env...
+    copy /Y "%ROOT%.env.example" "%ROOT%.env" >nul
+    echo [ACTION] Open .env and add GEMINI_API_KEY for live AI voice replies.
+    echo          The dashboard, API health check, and UI work even without a key.
+    echo.
 )
 
-timeout /t 3 >nul
+echo Starting Ally Backend (http://127.0.0.1:8000)...
+start "Ally Backend" cmd /k "cd /d ""%ROOT%"" && python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000"
+
+echo Starting Ally Dashboard (http://127.0.0.1:5173)...
+start "Ally Dashboard" cmd /k "cd /d ""%ROOT%frontend"" && npm run dev -- --host 127.0.0.1 --port 5173"
+
+echo.
+echo [INFO] Optional hardware GSM bridge is NOT auto-started from ZIP downloads.
+echo        Use http://127.0.0.1:8000/phone for zero-hardware browser testing.
+echo        For Android USB ADB + Bluetooth HFP calls, see EVALUATOR_GUIDE.md.
+echo.
+
+timeout /t 4 >nul
 start http://127.0.0.1:5173
-echo Ally is ready!
+echo Ally Backend and Dashboard launched!

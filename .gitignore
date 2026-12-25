@@ -31,6 +31,9 @@ google_sheets_key.json
 /TechForage_48_Presentation.pptx
 /TechForage_Ally_Presentation.pptx
 /TechForage_Ally_Clean.pptx
+/TechForage_Ally_Avishkaar_S4*.pptx
+scripts/build_avishkaar_s4_ppt.py
+scripts/deck_assets/
 backend/adb_auto_call_v15_working_backup.py
 backend/adb_auto_call_v17_style.py
 backend/auto_answer.ps1

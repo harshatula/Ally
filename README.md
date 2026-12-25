@@ -2,6 +2,13 @@
 
 > Built by **Team TechForage** at the **Aavishkaar 48-Hour Hackathon** (December 24–26, 2026).
 
+> [!IMPORTANT]
+> **Evaluator / ZIP Download Note — Please Read Before Running**
+> - **No API keys are bundled** in this public repo (security practice). Copy `.env.example` → `.env` and add your own `GEMINI_API_KEY` for live AI replies (optional `GROQ_API_KEY` for Whisper STT on `/phone`).
+> - **Evaluate on any laptop with zero hardware:** Run the **FastAPI Backend (`:8000`)**, **React Dashboard (`:5173`)**, and **`/phone` browser call simulator** — or double-click **`START_ALLY.bat`** on Windows (works from any extracted folder).
+> - **Hardware Warning:** The live GSM auto-answer scripts (`backend/adb_auto_call_v16_g38.py` / `adb_auto_call.py`) require **Windows 10/11 + USB ADB Android phone + paired Bluetooth HFP/SCO** and will **not** run standalone from a ZIP.
+> - **Optional integrations intentionally OFF by default** (`agmarknet_live: false`, `n8n_configured: false`, `GOOGLE_SHEETS_SYNC_ENABLED=0`) — see full setup & troubleshooting in **[`EVALUATOR_GUIDE.md`](EVALUATOR_GUIDE.md)**.
+
 **Ally** turns an ordinary phone call into a bilingual, memory-aware voice assistant — **no app, no smart speaker, and no internet needed on the caller's side**.
 
 A caller simply dials a phone number. Ally auto-answers, recognizes returning callers or gently onboards first-time callers (`name`, `age`, `gender`, `city`), remembers past conversations in SQLite, switches naturally between **Telugu & English** (including everyday Tenglish code-mixing), and executes deterministic real-world tools during the call.
@@ -55,7 +62,8 @@ flowchart LR
 ```text
 Ally/
 ├── README.md                           # Project overview & quick start (this file)
-├── START_ALLY.bat                      # Windows one-click launcher (API + UI + bridge + optional tunnel)
+├── EVALUATOR_GUIDE.md                  # Step-by-step ZIP download guide, warnings & troubleshooting
+├── START_ALLY.bat                      # Windows portable launcher (API + Dashboard, auto-copies .env)
 ├── .env.example                        # Environment variable template (no real secrets)
 ├── .gitignore                          # Excludes .env, secrets, DBs, audio dumps, binaries, drafts
 ├── backend/
